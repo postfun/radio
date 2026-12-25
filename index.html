@@ -2547,8 +2547,19 @@
         }
       }
 
+      function stopVisualizer() {
+        if (state.vizTimer) {
+          clearInterval(state.vizTimer);
+          state.vizTimer = null;
+        }
+      }
+
       function renderVisualizerFrame() {
-        const playing = !dom.audioEl.paused && !dom.audioEl.ended && Boolean(dom.audioEl.getAttribute("src"));
+        const el = dom.audioEl;
+        const playing = !el.paused && !el.ended && !el.error && Boolean(el.getAttribute("src"));
+        if (document.hidden && playing) return;
+        let hasActive = false;
+
         for (let c = 0; c < VIZ_COLS; c++) {
           let target = 0;
           if (playing) {
@@ -2565,7 +2576,10 @@
           if (lit >= state.vizPeaks[c]) {
             state.vizPeaks[c] = lit;
           } else {
-            state.vizPeaks[c] = Math.max(0, state.vizPeaks[c] - 0.14);
+            state.vizPeaks[c] = Math.max(0, state.vizPeaks[c] - (playing ? 0.14 : 0.45));
+          }
+          if (state.vizLevels[c] > 0.01 || state.vizPeaks[c] > 0.01) {
+            hasActive = true;
           }
           const peakRow = Math.round(state.vizPeaks[c]) - 1;
 
@@ -2583,6 +2597,16 @@
             if (seg.className !== cls) seg.className = cls;
           }
         }
+
+        if (!playing && !hasActive) {
+          stopVisualizer();
+        }
+      }
+
+      function startVisualizer() {
+        if (state.vizTimer) return;
+        renderVisualizerFrame();
+        state.vizTimer = setInterval(renderVisualizerFrame, 85);
       }
 
       function measureCharMetrics() {
@@ -3155,10 +3179,12 @@
         });
 
         dom.audioEl.addEventListener("play", function () {
+          startVisualizer();
           updateRadioDisplay();
           renderEpisodeList();
           renderNotes();
         });
+        dom.audioEl.addEventListener("playing", startVisualizer);
         dom.audioEl.addEventListener("pause", function () {
           updateRadioDisplay();
           renderEpisodeList();
@@ -3201,6 +3227,7 @@
           if (dom.audioEl.getAttribute("src")) {
             showNotice("Audio stream error — try again or open post link in NOTES.", 3200);
           }
+          renderVisualizerFrame();
           updateRadioDisplay();
         });
 

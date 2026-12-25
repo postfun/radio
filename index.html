@@ -8,12 +8,12 @@
   <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/pix-chicago" />
   <style>
     /* ================================================================
-       1. BASE, CHICAGO FONT & GLOSSY WHITE STUDIO BACKGROUND
+       1. BASE, CHICAGO FONT & TRANSPARENT BACKGROUND
        ================================================================ */
     :root {
-      /* Authentic 1st Gen iPod LCD scale unit (160x128) with minimal letterbox margins */
-      --u: min(calc((100vw - 16px) / 160), calc((100vh - 16px) / 128));
-      --u: min(calc((100dvw - 16px) / 160), calc((100dvh - 16px) / 128));
+      /* Authentic 1st Gen iPod LCD scale unit (160x128) filling iframe edge-to-edge */
+      --u: min(calc(100vw / 160), calc(100vh / 128));
+      --u: min(calc(100dvw / 160), calc(100dvh / 128));
       --lcd-bg: #dbe3e5;
       --lcd-bg-bottom: #cdd7da;
       --lcd-ink: #1a2124;
@@ -35,10 +35,7 @@
       height: 100%;
       min-height: 100vh;
       min-height: 100dvh;
-      /* White, slightly glossy studio surface */
-      background:
-        radial-gradient(ellipse 90% 55% at 50% -12%, rgba(255, 255, 255, 1) 0%, rgba(242, 246, 249, 0) 70%),
-        linear-gradient(180deg, #ffffff 0%, #f7f9fb 47%, #ecf0f3 50%, #f9fbfc 100%);
+      background: transparent;
       font-family: var(--font-ipod);
       display: flex;
       align-items: center;
@@ -54,10 +51,11 @@
     .stage {
       width: 100%;
       height: 100%;
-      padding: 8px;
+      padding: 0;
       display: flex;
       align-items: center;
       justify-content: center;
+      background: transparent;
     }
 
     .lcd {
